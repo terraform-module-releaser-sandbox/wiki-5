@@ -1,0 +1,30 @@
+name: Terraform Module Releaser
+run-name: "${{ github.event.action }} #${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    branches:
+      - main
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Terraform Module Releaser
+        id: releaser
+        uses: terraform-module-releaser-sandbox/e2e-action-mxzf5lod7db3@1120cb8c68e5e85fd01fa688e76febe236067bb5
+        with:
+          module-ref-mode: "sha"
+          use-ssh-source-format: "true"
+          wiki-sidebar-changelog-max: "1"
+      - name: Print outputs
+        if: always()
+        shell: bash
+        env:
+          OUTPUTS: ${{ toJSON(steps.releaser.outputs) }}
+        run: echo "e2e-outputs:${OUTPUTS//$'\n'/}"
