@@ -1,3 +1,3 @@
 resource "terraform_data" "key" {
-  input = "kms"
+  input = "kms-key"
 }
